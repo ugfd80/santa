@@ -249,8 +249,10 @@ function liveUpdate(){
   liveLayer.clearLayers();const rows=[];
   for(const z of D.zones){const k=z.key,R=D.routes[k],p=SH[k]||{done:localGet(k),next:0,at:0},ds=new Set(p.done),n=nextOf(k,ds);
     if(sel!==k)for(const i of ds){const st=R[i];if(!st)continue;for(const c of st.sg)L.polyline(c,{color:z.color,weight:6,opacity:.95,interactive:false}).addTo(liveLayer)}
-    const pct=Math.round(ds.size/R.length*100),on=ds.size===0?'Not started':n>=R.length?'Done! Back at the station':'On '+R[n].n;
-    if(ds.size>0&&n<R.length)L.marker(R[n].p[0],{zIndexOffset:900,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="santa"><span class="se">🎅</span><span class="sl" style="background:${z.color}">${esc(z.name)} Santa</span></div>`})}).bindTooltip(esc(on)).addTo(liveLayer);
+    // last item in done = most recent check-off (order is kept end to end), so the Santa follows out-of-order taps too
+    const last=p.done.length?R[p.done[p.done.length-1]]:null;
+    const pct=Math.round(ds.size/R.length*100),on=ds.size===0?'Not started':n>=R.length?'Done! Back at the station':last?'On '+last.n:'On '+R[n].n;
+    if(last&&n<R.length)L.marker(last.p[last.p.length-1],{zIndexOffset:900,icon:L.divIcon({className:'',iconSize:[0,0],html:`<div class="santa"><span class="se">🎅</span><span class="sl" style="background:${z.color}">${esc(z.name)} Santa</span></div>`})}).bindTooltip(esc(on)).addTo(liveLayer);
     rows.push(`<div class="lrow"><b style="color:${z.color}">🎅 ${esc(z.name)} Santa</b><div class="prog" style="--c:${z.color};margin:0"><span style="width:${pct}%"></span></div><span class="pc">${pct}%</span><small>${esc(on)}${p.at?' · '+ago(p.at):''}</small></div>`)}
   $('live').innerHTML=rows.join('');
 }
